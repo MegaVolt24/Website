@@ -464,9 +464,18 @@ button { cursor: pointer; }
   letter-spacing: -.02em;
 }
 
+.card__price .card__byn { white-space: nowrap; }
+
 .card__price s {
   color: var(--muted);
   font-size: 12px;
+}
+
+.card__rub {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.2;
 }
 
 .card__buy {
@@ -762,6 +771,13 @@ button { cursor: pointer; }
 
 .product__old { color: var(--muted); font-size: 17px; }
 
+.product__rub {
+  margin: 0 0 14px;
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 500;
+}
+
 .product__stock {
   margin: 0 0 18px;
   font-size: 13px;
@@ -887,6 +903,8 @@ button { cursor: pointer; }
   .card__title { font-size: 13px; }
   .card__price span { font-size: 15px; }
   .card__buy { height: 32px; padding: 0 10px; font-size: 12px; }
+  .card__bottom { flex-direction: column; align-items: stretch; gap: 8px; }
+  .card__buy { width: 100%; }
   .modal { padding: 0; }
   .modal__dialog { max-height: 100vh; height: 100%; border-radius: 0; }
   .modal__body { padding: 18px 16px 40px; }

@@ -10,6 +10,9 @@
   var byId = new Map();
   var collator = new Intl.Collator("ru");
   var priceFormatter = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 0 });
+  var bynFormatter = new Intl.NumberFormat("ru-RU", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  var BYN_RATE = Number(data.bynPerRub) || 0.036621;
+  var RATE_DATE = data.rateDate || "";
 
   var state = {
     q: "",
@@ -56,6 +59,8 @@
     mSku: document.getElementById("mSku"),
     mPrice: document.getElementById("mPrice"),
     mOldPrice: document.getElementById("mOldPrice"),
+    mRub: document.getElementById("mRub"),
+    rateNote: document.getElementById("rateNote"),
     mStock: document.getElementById("mStock"),
     mBuy: document.getElementById("mBuy"),
     mSpecsWrap: document.getElementById("mSpecsWrap"),
@@ -82,6 +87,15 @@
     return priceFormatter.format(Math.round(Number(value) || 0)) + " \u20BD";
   }
 
+  function formatByn(value) {
+    return bynFormatter.format((Number(value) || 0) * BYN_RATE) + " BYN";
+  }
+
+  function formatRateDate(value) {
+    var parts = String(value || "").split("-");
+    return parts.length === 3 ? parts[2] + "." + parts[1] + "." + parts[0] : value;
+  }
+
   function discount(product) {
     if (!product.oldPrice || product.oldPrice <= product.price) return 0;
     return Math.round((1 - product.price / product.oldPrice) * 100);
@@ -100,7 +114,7 @@
       "Здравствуйте! Хочу оформить заказ на МегаВольт24.",
       "Артикул: " + (product.sku || "—"),
       "Товар: " + product.title,
-      "Цена: " + formatPrice(product.price),
+      "Цена: " + formatByn(product.price) + " (" + formatPrice(product.price) + ")",
       "Количество: 1"
     ].join("\n");
     return "https://t.me/" + TG_USER + "?text=" + encodeURIComponent(text);
@@ -125,7 +139,7 @@
 
     var image = product.images && product.images[0] ? product.images[0] : PLACEHOLDER;
     var oldPrice = product.oldPrice
-      ? "<s>" + formatPrice(product.oldPrice) + "</s>"
+      ? "<s>" + formatByn(product.oldPrice) + "</s>"
       : "";
 
     return (
@@ -139,7 +153,7 @@
           '<h3 class="card__title"><button type="button" data-open="' + escapeHtml(product.id) + '">' + escapeHtml(product.title) + "</button></h3>" +
           '<p class="card__sku">Арт. ' + escapeHtml(product.sku || "—") + "</p>" +
           '<div class="card__bottom">' +
-            '<div class="card__price"><span>' + formatPrice(product.price) + "</span>" + oldPrice + "</div>" +
+            '<div class="card__price"><span class="card__byn">' + formatByn(product.price) + '</span>' + oldPrice + '<small class="card__rub">' + formatPrice(product.price) + "</small></div>" +
             '<a class="card__buy" href="' + escapeHtml(telegramLink(product)) + '" target="_blank" rel="noopener" data-buy>Купить</a>' +
           "</div>" +
         "</div>" +
@@ -357,9 +371,10 @@
     el.mSku.textContent = product.sku || "—";
     el.copySku.hidden = !product.sku;
 
-    el.mPrice.textContent = formatPrice(product.price);
+    el.mPrice.textContent = formatByn(product.price);
+    el.mRub.textContent = formatPrice(product.price);
     el.mOldPrice.hidden = !product.oldPrice;
-    el.mOldPrice.textContent = product.oldPrice ? formatPrice(product.oldPrice) : "";
+    el.mOldPrice.textContent = product.oldPrice ? formatByn(product.oldPrice) : "";
 
     el.mStock.textContent = product.availability || "Уточняйте наличие";
     el.mStock.className = "product__stock " + (isInStock(product) ? "is-in" : "is-pre");
@@ -529,6 +544,11 @@
     initFilters();
     bindEvents();
     el.year.textContent = new Date().getFullYear();
+    if (el.rateNote) {
+      el.rateNote.textContent =
+        "Курс НБРБ: 100 \u20BD = " + bynFormatter.format(BYN_RATE * 100) + " BYN" +
+        (RATE_DATE ? " на " + formatRateDate(RATE_DATE) : "");
+    }
     render(true);
     route();
   }
